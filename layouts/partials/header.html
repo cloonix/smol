@@ -1,15 +1,26 @@
+{{- $path := "" -}}
+{{- if .IsHome -}}
+{{- else if and .IsPage .Section -}}
+	{{- $path = printf "/%s" .Section -}}
+{{- else -}}
+	{{- $path = printf "/%s" (strings.Trim .RelPermalink "/") -}}
+{{- end -}}
 <header>
-	{{ strings.Repeat ( .Site.Title | len | add 6 ) "=" }}<br>
-	== <a href="{{ .Site.BaseURL }}">{{ .Site.Title }}</a> ==<br>
-	{{ strings.Repeat ( .Site.Title | len | add 6 ) "=" }}
-	<div style="float: right;">{{ .Site.Params.subtitle }}</div><br>
-	<p>
+	<div class="prompt">
+		<a href="{{ .Site.BaseURL }}" title="{{ .Site.Title }}">
+			{{- with .Site.Params.prompt -}}
+				{{ . }}<span class="prompt-path">:~{{ $path }}$</span>
+			{{- else -}}
+				{{ .Site.Title }}
+			{{- end -}}
+		</a>
+		<span class="tagline">{{ with .Site.Params.subtitle }}# {{ . }} {{ end }}<span class="prompt-cursor" aria-hidden="true"></span></span>
+	</div>
+	{{ with .Site.Menus.main }}
 	<nav>
-			{{ with .Site.Menus.main }}
-			{{ range . }}
-			<a href="{{ .URL | relURL }}">{{ .Name }}</a>.
-			{{ end }}
+		{{ range . }}
+		<a href="{{ .URL | relURL }}">{{ .Name }}</a>
+		{{ end }}
 	</nav>
-	</p>
 	{{ end }}
 </header>

@@ -1,13 +1,28 @@
+{{- $desc := .Site.Params.description -}}
+{{- if .IsPage -}}
+	{{- with or .Description (.Summary | plainify | htmlUnescape | strings.TrimSpace) -}}
+		{{- $desc = . | truncate 160 -}}
+	{{- end -}}
+{{- else -}}
+	{{- with .Description }}{{ $desc = . }}{{ end -}}
+{{- end -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Locale | default "en-us" }}">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<style type=text/css>body{font-family:monospace;}</style>
 	<title>{{ .Title }}</title>
-	{{ with .Site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
-	{{ with .Site.Params.author }}<meta name="author" content="{{ . }}">{{ end }}
+	{{ with $desc }}<meta name="description" content="{{ . }}">{{ end }}
+	{{ with .Site.Params.author.name }}<meta name="author" content="{{ . }}">{{ end }}
+	<meta property="og:site_name" content="{{ .Site.Title }}">
+	<meta property="og:title" content="{{ .Title }}">
+	{{ with $desc }}<meta property="og:description" content="{{ . }}">{{ end }}
+	<meta property="og:url" content="{{ .Permalink }}">
+	<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+	{{ if and .IsPage (not .Date.IsZero) }}<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
+	<meta name="twitter:card" content="summary">
+	{{ with .Site.Params.favicon }}<link rel="icon" type="image/png" href="{{ . | relURL }}">{{ end }}
 	<link rel="stylesheet" href="{{ "css/style.css" | relURL }}">
 	{{ range .Site.Params.customCSS -}}
 		<link rel="stylesheet" href="{{ . | relURL }}?rnd={{ now.Unix }}">

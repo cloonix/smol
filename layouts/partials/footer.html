@@ -3,5 +3,6 @@
 	{{- range .Site.Menus.footer }}
 	<a href="{{ .URL }}">{{ .Name }}</a>.
         {{- end }}
+	{{ with .Site.Params.footerText }}<br>{{ . }}{{ end }}
 	</p>
 </footer>
